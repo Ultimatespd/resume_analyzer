@@ -5,7 +5,7 @@ from google import genai
 from google.genai import errors, types
 from pydantic import ValidationError
 
-from models import AnalysisResponse, PingGeminiResponse
+from models import Analysis, PingGeminiResponse
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ def ping() -> PingGeminiResponse:
     return PingGeminiResponse(model=_model_name(), message=_generate(PING_PROMPT))
 
 
-def analyze(resume_text: str, job_description: str) -> AnalysisResponse:
+def analyze(resume_text: str, job_description: str) -> Analysis:
     prompt = (
         f"<resume>\n{resume_text}\n</resume>\n\n"
         f"<job_description>\n{job_description}\n</job_description>"
@@ -54,11 +54,11 @@ def analyze(resume_text: str, job_description: str) -> AnalysisResponse:
         types.GenerateContentConfig(
             system_instruction=ANALYSIS_INSTRUCTION,
             response_mime_type="application/json",
-            response_json_schema=AnalysisResponse.model_json_schema(),
+            response_json_schema=Analysis.model_json_schema(),
         ),
     )
     try:
-        return AnalysisResponse.model_validate_json(text)
+        return Analysis.model_validate_json(text)
     except ValidationError as exc:
         logger.exception("Gemini returned an invalid analysis")
         raise GeminiError(

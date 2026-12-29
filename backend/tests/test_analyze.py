@@ -8,7 +8,7 @@ from google.genai import errors
 from pypdf import PdfWriter
 
 from main import app
-from models import AnalysisResponse
+from models import Analysis
 from services import file_parser, gemini_client
 
 client = TestClient(app)
@@ -88,7 +88,7 @@ def write_pdf(password=None):
 def test_returns_analysis(gemini, filename, content, expected):
     response = post(filename, content)
     assert response.status_code == 200
-    assert response.json() == ANALYSIS
+    assert response.json() == {**ANALYSIS, "saved": True}
     assert expected in gemini.prompts[0]
     assert "Python developer" in gemini.prompts[0]
 
@@ -145,7 +145,7 @@ def test_sends_instructions_and_schema_to_gemini(monkeypatch):
     config = generate.call_args.kwargs["config"]
     assert config.system_instruction == gemini_client.ANALYSIS_INSTRUCTION
     assert config.response_mime_type == "application/json"
-    assert config.response_json_schema == AnalysisResponse.model_json_schema()
+    assert config.response_json_schema == Analysis.model_json_schema()
 
 
 def test_overloaded_gemini_returns_502_asking_to_retry(monkeypatch):
