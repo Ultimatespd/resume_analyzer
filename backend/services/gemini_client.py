@@ -7,7 +7,7 @@ from models import PingGeminiResponse
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "gemini-3.6-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 REQUEST_TIMEOUT_SECONDS = 30
 PING_PROMPT = "Reply with one short, friendly sentence confirming you are online."
 
