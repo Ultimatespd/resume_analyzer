@@ -1,2 +1,39 @@
 # resume_analyzer
-Analyize the resume and suggest the changes
+Analyze a resume against a job description and suggest changes.
+
+FastAPI backend, React (Vite) frontend, Gemini API for analysis.
+
+## Setup
+
+Requires Python 3.11+ and Node 20.19+ (or 22.12+).
+
+### Backend
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate      # Windows PowerShell: venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env          # then set GEMINI_API_KEY in .env
+uvicorn main:app --reload
+```
+
+Runs on http://localhost:8000 (API docs at `/docs`).
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and click **Ping Gemini** to check the whole chain.
+
+## Tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
