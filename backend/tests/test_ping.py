@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,11 +17,9 @@ def gemini_env(monkeypatch):
 
 
 def stub_model(monkeypatch, generate):
-    monkeypatch.setattr(
-        gemini_client.genai,
-        "GenerativeModel",
-        lambda name: SimpleNamespace(generate_content=generate),
-    )
+    sdk = MagicMock()
+    sdk.__enter__.return_value.models.generate_content = generate
+    monkeypatch.setattr(gemini_client.genai, "Client", lambda **kwargs: sdk)
 
 
 def test_returns_gemini_message(monkeypatch):
