@@ -19,3 +19,20 @@ button {
 .error {
   color: #b00020;
 }
+
+form {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+hr {
+  margin: 2rem 0;
+}
