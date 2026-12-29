@@ -1,11 +1,14 @@
 import io
 import json
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
+from google.genai import errors
 from pypdf import PdfWriter
 
 from main import app
+from models import AnalysisResponse
 from services import file_parser, gemini_client
 
 client = TestClient(app)
@@ -95,13 +98,15 @@ def test_returns_analysis(gemini, filename, content, expected):
     [
         ({"filename": "cv.docx"}, "Unsupported file type"),
         ({"content": b"x" * (file_parser.MAX_FILE_BYTES + 1)}, "too large"),
+        ({"content": b"x" * 50_001}, "Resume text is too long"),
         ({"content": b"  \n"}, "No text found"),
         ({"content": b"\xff\xfe\x00"}, "UTF-8"),
         ({"filename": "cv.pdf", "content": b"not a pdf"}, "Could not read the PDF"),
         ({"filename": "cv.pdf", "content": write_pdf()}, "No text found"),
         ({"filename": "cv.pdf", "content": write_pdf("pw")}, "password-protected"),
+        ({"job": ""}, "Job description is empty"),
         ({"job": "  \n"}, "Job description is empty"),
-        ({"job": "x" * 50_001}, "too long"),
+        ({"job": "x" * 50_001}, "Job description is too long"),
     ],
 )
 def test_bad_input_returns_400_without_calling_gemini(gemini, kwargs, message):
@@ -126,3 +131,30 @@ def test_gemini_failure_returns_502(monkeypatch):
     response = post()
     assert response.status_code == 502
     assert "GEMINI_API_KEY" in response.json()["detail"]
+
+
+def test_sends_instructions_and_schema_to_gemini(monkeypatch):
+    sdk = MagicMock()
+    generate = sdk.__enter__.return_value.models.generate_content
+    generate.return_value.text = json.dumps(ANALYSIS)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini_client.genai, "Client", lambda **kwargs: sdk)
+
+    assert post().status_code == 200
+
+    config = generate.call_args.kwargs["config"]
+    assert config.system_instruction == gemini_client.ANALYSIS_INSTRUCTION
+    assert config.response_mime_type == "application/json"
+    assert config.response_json_schema == AnalysisResponse.model_json_schema()
+
+
+def test_overloaded_gemini_returns_502_asking_to_retry(monkeypatch):
+    sdk = MagicMock()
+    generate = sdk.__enter__.return_value.models.generate_content
+    generate.side_effect = errors.ServerError(503, {"error": {}})
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini_client.genai, "Client", lambda **kwargs: sdk)
+
+    response = post()
+    assert response.status_code == 502
+    assert "busy" in response.json()["detail"]

@@ -7,6 +7,7 @@ from pypdf import PdfReader
 logger = logging.getLogger(__name__)
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
+MAX_RESUME_CHARS = 50_000
 ALLOWED_EXTENSIONS = {".pdf", ".md"}
 
 
@@ -31,6 +32,11 @@ def extract_text(filename: str, content: bytes) -> str:
         raise FileParseError(
             "No text found in the resume. Scanned or image-only PDFs are not "
             "supported."
+        )
+    if len(text) > MAX_RESUME_CHARS:
+        raise FileParseError(
+            "Resume text is too long. The limit is "
+            f"{MAX_RESUME_CHARS:,} characters."
         )
     return text
 

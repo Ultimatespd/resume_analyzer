@@ -2,7 +2,7 @@ import logging
 import os
 
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import ValidationError
 
 from models import AnalysisResponse, PingGeminiResponse
@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 REQUEST_TIMEOUT_MS = 60_000
+# 503 means the model is overloaded, which usually clears within seconds.
+RETRY_OPTIONS = types.HttpRetryOptions(attempts=3, http_status_codes=[503])
 PING_PROMPT = "Reply with one short, friendly sentence confirming you are online."
 
 ANALYSIS_INSTRUCTION = """\
@@ -78,7 +80,9 @@ def _generate(
     try:
         with genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
+            http_options=types.HttpOptions(
+                timeout=REQUEST_TIMEOUT_MS, retry_options=RETRY_OPTIONS
+            ),
         ) as client:
             response = client.models.generate_content(
                 model=_model_name(), contents=prompt, config=config
@@ -89,6 +93,10 @@ def _generate(
         return response.text.strip()
     except Exception as exc:
         logger.exception("Gemini request failed")
+        if isinstance(exc, errors.APIError) and exc.code == 503:
+            raise GeminiError(
+                "Gemini is busy right now. Please try again in a minute."
+            ) from exc
         raise GeminiError(
             "Gemini API request failed. Check the backend logs for details."
         ) from exc

@@ -31,6 +31,11 @@ export default function ResumeReview() {
     <main>
       <h1>Resume Analyzer</h1>
       <ResumeForm loading={loading} onSubmit={handleSubmit} />
+      {/* Always mounted so screen readers announce changes to its text. */}
+      <p role="status">
+        {loading && 'Analyzing your resume…'}
+        {analysis && 'Analysis complete.'}
+      </p>
       {error && (
         <p role="alert" className="error">
           {error}

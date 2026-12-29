@@ -7,7 +7,7 @@ const CATEGORY_LABELS = {
 
 export default function AnalysisReport({ analysis }) {
   return (
-    <section role="status">
+    <section>
       <h2>Fitment score: {analysis.score}/100</h2>
       <p>{analysis.summary}</p>
       <h3>Recommendations</h3>
