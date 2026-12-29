@@ -22,9 +22,9 @@ class Recommendation(BaseModel):
     text: str
 
 
+# What Gemini returns. Its JSON schema is sent with the request, and a docstring
+# would become part of that schema.
 class Analysis(BaseModel):
-    """What Gemini returns. Its JSON schema is sent with the request."""
-
     score: int = Field(ge=0, le=100)
     summary: str
     recommendations: list[Recommendation] = Field(min_length=1)

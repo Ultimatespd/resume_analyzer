@@ -13,7 +13,7 @@ export default function AnalysisReport({ analysis }) {
 
   // The report can be off screen when it is opened from a long history list.
   useEffect(() => {
-    sectionRef.current.scrollIntoView({ block: 'nearest' })
+    sectionRef.current.scrollIntoView({ block: 'start' })
   }, [analysis])
 
   return (

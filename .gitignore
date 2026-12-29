@@ -16,6 +16,7 @@ dist/
 
 # Local database
 *.db
+*.db-*
 
 # Editors / OS
 .vscode/

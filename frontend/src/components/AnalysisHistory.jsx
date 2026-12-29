@@ -31,6 +31,7 @@ export default function AnalysisHistory({ refreshKey, disabled, onOpen }) {
           {error}
         </p>
       )}
+      {analyses === null && !error && <p>Loading past analyses…</p>}
       {analyses?.length === 0 && <p>No saved analyses yet.</p>}
       <ul className="history">
         {analyses?.map((item) => (
