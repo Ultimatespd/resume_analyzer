@@ -28,7 +28,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and click **Ping Gemini** to check the whole chain.
+Open http://localhost:5173, choose a `.pdf` or `.md` resume, paste a job description
+and click **Analyze resume**. **Ping Gemini** checks the connection on its own.
 
 ## Tests
 
