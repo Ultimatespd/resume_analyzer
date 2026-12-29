@@ -53,23 +53,29 @@ export default function ResumeReview() {
 
   return (
     <main>
-      <h1>Resume Analyzer</h1>
-      <ResumeForm loading={loading} onSubmit={handleSubmit} />
-      {/* Always mounted so screen readers announce changes to its text. */}
-      <p role="status">{status}</p>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
+      <div className="wrap">
+        <header>
+          <h1>Resume Analyzer</h1>
+          <p>
+            Add your resume and a job description to see how well they fit, and
+            what to change.
+          </p>
+        </header>
+        <ResumeForm loading={loading} onSubmit={handleSubmit} />
+        {/* Always mounted so screen readers announce changes to its text. */}
+        <p role="status">{status}</p>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+      </div>
       {analysis && <AnalysisReport analysis={analysis} />}
-      <hr />
       <AnalysisHistory
         refreshKey={historyKey}
         disabled={loading}
         onOpen={handleOpen}
       />
-      <hr />
       <GeminiPing />
     </main>
   )

@@ -20,7 +20,7 @@ export default function GeminiPing() {
   }
 
   return (
-    <section>
+    <section className="wrap connection">
       <p>Check that the backend can reach the Gemini API.</p>
       <button type="button" onClick={handleClick} disabled={loading}>
         {loading ? 'Pinging…' : 'Ping Gemini'}

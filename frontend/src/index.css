@@ -1,62 +1,489 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+/* Lets the tape's length be animated. */
+@property --pull {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+:root {
+  --table: #e3ebe8;
+  --paper: #ffffff;
+  --cloth: #143c35;
+  --ink: #12241f;
+  --ink-soft: #48605a;
+  --seam: #8fa69f;
+  --chalk: #dce9e4;
+  --tape: #f5c62f;
+  --error: #a3211b;
+
+  --condensed: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  color: var(--ink);
+  background: var(--table);
+  font-family: 'Sofia Sans Variable', system-ui, sans-serif;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
-button {
-  padding: 0.5rem 1rem;
-  font: inherit;
-  cursor: pointer;
-}
-
-.error {
-  color: #b00020;
-}
-
-form {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-}
-
-textarea {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  width: 100%;
-  padding: 0.5rem;
-  font: inherit;
 }
 
-hr {
-  margin: 2rem 0;
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ul {
+  margin: 0;
 }
 
-.history {
+ul {
   padding: 0;
   list-style: none;
 }
 
-.history li {
-  margin-bottom: 0.5rem;
+.wrap {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
 
-.history button {
+h1,
+h2,
+h3 {
+  font-family: var(--condensed);
+  font-weight: 750;
+  line-height: 1;
+}
+
+h2,
+h3 {
+  font-size: 2.25rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.error {
+  max-width: 44rem;
+  margin-top: 1rem;
+  padding-left: 0.875rem;
+  border-left: 4px solid var(--error);
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* Header */
+
+header {
+  padding-block: clamp(2rem, 6vw, 4rem) 2rem;
+}
+
+h1 {
+  font-size: clamp(3.5rem, 11vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+}
+
+header p {
+  max-width: 34rem;
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+/* Buttons */
+
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.primary {
+  margin-top: 1.25rem;
+  padding: 0.8rem 1.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cloth);
+  color: var(--paper);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.primary:hover:enabled {
+  background: var(--ink);
+}
+
+/* Form: two pieces of one garment, joined by a stitched seam */
+
+.pieces {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.piece {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+.piece + .piece {
+  border-left: 2px dashed var(--seam);
+}
+
+.piece label {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.file-drop {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 9rem;
+  padding: 1.25rem;
+  border-radius: 3px;
+  background: var(--table);
+}
+
+.file-drop:hover {
+  background: var(--chalk);
+}
+
+.file-drop:focus-within {
+  outline: 3px solid var(--ink);
+}
+
+.file-drop.has-file {
+  box-shadow: inset 6px 0 var(--tape);
+}
+
+.file-drop input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  text-align: left;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-name {
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
-.history small {
+.hint {
+  color: var(--ink-soft);
+}
+
+textarea {
   display: block;
+  width: 100%;
+  min-height: 14rem;
+  padding: 1rem;
+  border: 1px solid var(--seam);
+  border-radius: 3px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+[role='status'] {
+  margin-top: 0.75rem;
+}
+
+[role='status']:empty {
+  margin-top: 0;
+}
+
+/* Report */
+
+.cloth {
+  margin-top: 2rem;
+  padding-block: 2.5rem 3rem;
+  background: var(--cloth);
+  color: var(--paper);
+}
+
+.cloth :focus-visible {
+  outline-color: var(--tape);
+}
+
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+
+.score-value {
+  font-size: clamp(7rem, 20vw, 11rem);
+  font-weight: 800;
+  line-height: 0.85;
+  font-variant-numeric: lining-nums;
+}
+
+.score-label {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 600;
+}
+
+.tape {
+  position: relative;
+  height: 60px;
+  margin-top: 1.75rem;
+  color: rgb(220 233 228 / 0.55);
+  animation: pull-tape 1.1s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@keyframes pull-tape {
+  from {
+    --pull: 0%;
+  }
+}
+
+.tape-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tape-marks line {
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.tape-marks text {
+  fill: currentColor;
+  font-family: var(--condensed);
+  font-size: 26px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.tape-pulled {
+  position: absolute;
+  inset: 0;
+  background: var(--tape);
+  color: var(--ink);
+  clip-path: inset(0 calc(100% - var(--pull)) 0 0);
+}
+
+/* The metal tip at the end of the tape. */
+.tape-end {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: max(8px, var(--pull));
+  width: 8px;
+  margin-left: -8px;
+  border-radius: 1px;
+  background: var(--chalk);
+}
+
+.summary {
+  max-width: 42rem;
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+.source {
+  margin-top: 1.5rem;
+  color: var(--chalk);
+  overflow-wrap: anywhere;
+}
+
+.source summary {
+  width: fit-content;
+  margin-top: 0.25rem;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 .job-description {
+  max-width: 46rem;
+  margin-top: 0.75rem;
   white-space: pre-wrap;
+}
+
+.recommendations {
+  padding-block: 3rem 1rem;
+}
+
+.recommendation-group {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  gap: 0.5rem 2rem;
+  margin-top: 2rem;
+}
+
+h4 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.recommendation-group ul {
+  display: grid;
+  gap: 0.875rem;
+  max-width: 42rem;
   overflow-wrap: anywhere;
+}
+
+.recommendation-group li {
+  padding-left: 1rem;
+  border-left: 2px dashed var(--seam);
+}
+
+/* History */
+
+main > .wrap:has(> .history) {
+  padding-block: 3rem;
+}
+
+main > .wrap:has(> .history) > h2 {
+  margin-bottom: 1rem;
+}
+
+.history button {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 2px solid var(--table);
+  background: var(--paper);
+  text-align: left;
+}
+
+.history button:hover:enabled {
+  box-shadow: inset 6px 0 var(--tape);
+}
+
+.history-score {
+  font-family: var(--condensed);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.history-name,
+.history-preview {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-name {
+  font-weight: 700;
+}
+
+.history-preview,
+.history time {
+  color: var(--ink-soft);
+}
+
+/* Connection check */
+
+.connection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding-block: 1rem 3rem;
+}
+
+.connection button {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: 4px;
+  background: transparent;
+  font-weight: 650;
+}
+
+.connection button:hover:enabled {
+  background: var(--paper);
+}
+
+.connection [role] {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+@media (max-width: 44rem) {
+  .pieces,
+  .recommendation-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .piece {
+    padding: 1.25rem;
+  }
+
+  .piece + .piece {
+    border-top: 2px dashed var(--seam);
+    border-left: 0;
+  }
+
+  .primary {
+    width: 100%;
+  }
+
+  .tick-minor,
+  .odd-ten {
+    display: none;
+  }
+
+  .history button {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+  }
+
+  .history time {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tape {
+    animation: none;
+  }
 }
