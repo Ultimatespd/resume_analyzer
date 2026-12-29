@@ -31,6 +31,10 @@ npm run dev
 Open http://localhost:5173, choose a `.pdf` or `.md` resume, paste a job description
 and click **Analyze resume**. **Ping Gemini** checks the connection on its own.
 
+Every analysis is saved, including the resume and job description text, to
+`resume_analyzer.db` in the project root. The backend creates this file on first run.
+Delete it while the backend is stopped to clear your past analyses.
+
 ## Tests
 
 ```bash

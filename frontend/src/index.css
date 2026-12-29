@@ -36,3 +36,27 @@ textarea {
 hr {
   margin: 2rem 0;
 }
+
+.history {
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  margin-bottom: 0.5rem;
+}
+
+.history button {
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.history small {
+  display: block;
+}
+
+.job-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
