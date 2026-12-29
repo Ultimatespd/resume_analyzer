@@ -1,14 +1,15 @@
 import logging
 import os
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 from models import PingGeminiResponse
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
-REQUEST_TIMEOUT_SECONDS = 30
+REQUEST_TIMEOUT_MS = 30_000
 PING_PROMPT = "Reply with one short, friendly sentence confirming you are online."
 
 
@@ -29,11 +30,16 @@ def _generate(model_name: str, prompt: str) -> str:
         raise GeminiError("GEMINI_API_KEY is not set. Add it to backend/.env.")
 
     try:
-        genai.configure(api_key=api_key)
-        response = genai.GenerativeModel(model_name).generate_content(
-            prompt, request_options={"timeout": REQUEST_TIMEOUT_SECONDS}
-        )
-        # .text raises ValueError when the response has no text (e.g. blocked).
+        with genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
+        ) as client:
+            response = client.models.generate_content(
+                model=model_name, contents=prompt
+            )
+        # .text is None when the response has no text (e.g. blocked).
+        if not response.text:
+            raise ValueError("Gemini returned no text")
         return response.text.strip()
     except Exception as exc:
         logger.exception("Gemini request failed")
