@@ -24,7 +24,7 @@ export default function AnalysisHistory({ refreshKey, disabled, onOpen }) {
   }, [refreshKey])
 
   return (
-    <section>
+    <section className="wrap">
       <h2>Past analyses</h2>
       {error && (
         <p role="alert" className="error">
@@ -32,7 +32,9 @@ export default function AnalysisHistory({ refreshKey, disabled, onOpen }) {
         </p>
       )}
       {analyses === null && !error && <p>Loading past analyses…</p>}
-      {analyses?.length === 0 && <p>No saved analyses yet.</p>}
+      {analyses?.length === 0 && (
+        <p>No saved analyses yet. Each resume you analyze is kept here.</p>
+      )}
       <ul className="history">
         {analyses?.map((item) => (
           <li key={item.id}>
@@ -41,11 +43,22 @@ export default function AnalysisHistory({ refreshKey, disabled, onOpen }) {
               disabled={disabled}
               onClick={() => onOpen(item.id)}
             >
-              <strong>{item.score}/100</strong> {item.resume_filename}
-              <small>
-                {new Date(item.created_at).toLocaleString()} ·{' '}
-                {item.job_description_preview}
-              </small>
+              <span className="history-score">
+                {item.score}
+                <span className="visually-hidden"> out of 100</span>
+              </span>
+              <span className="history-text">
+                <span className="history-name">{item.resume_filename}</span>
+                <span className="history-preview">
+                  {item.job_description_preview}
+                </span>
+              </span>
+              <time dateTime={item.created_at}>
+                {new Date(item.created_at).toLocaleString([], {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}
+              </time>
             </button>
           </li>
         ))}
